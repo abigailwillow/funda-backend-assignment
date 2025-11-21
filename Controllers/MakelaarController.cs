@@ -10,13 +10,13 @@ public class MakelaarController(IFundaDataRetrievalService dataRetrievalService)
     [HttpGet("top")]
     [Produces("application/xml")]
     public async Task<IActionResult> GetTop() {
-        return Content(await dataRetrievalService.GetTopMakelaarDataAsync());
+        return Content(await dataRetrievalService.GetTopMakelaarDataAsync(), "application/xml");
     }
 
     [HttpGet("top-garden")]
     [Produces("application/xml")]
     public IActionResult GetTopGarden() {
-        dataRetrievalService.GetTopMakelaarWithGardenDataAsync();
+        dataRetrievalService.GetTopMakelaarDataAsync(hasGarden: true);
         return Ok();
     }
 }
