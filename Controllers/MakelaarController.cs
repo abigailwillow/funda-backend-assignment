@@ -1,22 +1,19 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿namespace FundaBackendAssignment.Controllers;
 
-using FundaBackendAssignment.Models;
+using Microsoft.AspNetCore.Mvc;
+
 using FundaBackendAssignment.Services;
-
-namespace FundaBackendAssignment.Controllers;
 
 [Route("makelaar")]
 public class MakelaarController(IFundaDataRetrievalService dataRetrievalService) : Controller {
     [HttpGet("top")]
-    [Produces("application/xml")]
-    public async Task<IActionResult> GetTop() {
-        return Content(await dataRetrievalService.GetTopMakelaarDataAsync(), "application/xml");
-    }
-
-    [HttpGet("top-garden")]
-    [Produces("application/xml")]
-    public IActionResult GetTopGarden() {
-        dataRetrievalService.GetTopMakelaarDataAsync(hasGarden: true);
-        return Ok();
+    [Produces("application/json")]
+    public async Task<IActionResult> GetTop(bool tuin) {
+        try {
+            return Ok(await dataRetrievalService.GetTopMakelaarDataAsync(hasGarden: tuin));
+        } catch (Exception exception) {
+            // TODO: Check if exception was caused by rate limiting and return 429 in that case
+            return StatusCode(500, new { error = exception.Message });
+        } 
     }
 }

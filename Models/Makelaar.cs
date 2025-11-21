@@ -6,5 +6,5 @@
 public class Makelaar {
     public required int MakelaarId { get; init; }
     public required string MakelaarNaam { get; init; }
-    public int ListingCount { get; set; }
+    public required int ListingCount { get; set; }
 }

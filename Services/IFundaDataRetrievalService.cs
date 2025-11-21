@@ -1,5 +1,7 @@
 ﻿namespace FundaBackendAssignment.Services;
 
+using FundaBackendAssignment.Models;
+
 public interface IFundaDataRetrievalService {
-    Task<string> GetTopMakelaarDataAsync(bool hasGarden = false);
+    Task<List<Makelaar>> GetTopMakelaarDataAsync(bool hasGarden = false);
 }
