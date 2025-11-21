@@ -5,4 +5,10 @@
 /// </summary>
 public class AanbodResponse {
     public required Listing[] Objects { get; init; }
+    public required PagingInfo Paging { get; init; }
+
+    public readonly struct PagingInfo {
+        public required int AantalPaginas { get; init; }
+        public required int HuidigePagina { get; init; }
+    }
 }
