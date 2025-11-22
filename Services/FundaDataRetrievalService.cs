@@ -1,9 +1,9 @@
 ﻿namespace FundaBackendAssignment.Services;
 
+using System.Net;
 using Microsoft.AspNetCore.WebUtilities;
 
 using FundaBackendAssignment.Models;
-using System.Net;
 
 public class FundaDataRetrievalService : IFundaDataRetrievalService {
     private readonly static int maxAttempts = 10;
@@ -17,9 +17,14 @@ public class FundaDataRetrievalService : IFundaDataRetrievalService {
         _client.BaseAddress = new Uri($"http://partnerapi.funda.nl/feeds/Aanbod.svc/json/{configuration["key"]}/");
     }
 
+    /// <summary>
+    /// Returns the top 10 makelaars in Amsterdam sorted by their descending number of listings.
+    /// </summary>
+    /// <param name="hasGarden">Whether or not the listings must include a garden</param>
+    /// <returns>A list containing only the top 10 makelaars with the most listings according to the given parameters</returns>
     public async Task<List<Makelaar>> GetTopMakelaarDataAsync(bool hasGarden) {
         AanbodResponse? response = null;
-        List<Listing> listings = [];
+        List<AanbodResponse.Listing> listings = [];
 
         do {
             response = await GetAanbodResponse(hasGarden: hasGarden, page: response?.Paging.HuidigePagina + 1 ?? 1);
@@ -41,6 +46,13 @@ public class FundaDataRetrievalService : IFundaDataRetrievalService {
         return makelaars;
     }
 
+    /// <summary>
+    /// Helper method to build the query string for the Funda API request.
+    /// </summary>
+    /// <param name="hasGarden">Whether or not to include the 'tuin' parameter</param>
+    /// <param name="page">Which page number to fetch</param>
+    /// <returns>A string representing the query part of the URL</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Throws when the page number is invalid</exception>
     private static string BuildQueryString(bool hasGarden, int page) {
         if (page <= 0) {
             throw new ArgumentOutOfRangeException(nameof(page), "Page number must be greater than zero.");
@@ -54,6 +66,14 @@ public class FundaDataRetrievalService : IFundaDataRetrievalService {
         });
     }
 
+    /// <summary>
+    /// Get AanbodResponse from Funda API, automatically handles retries and timeout on failure.
+    /// </summary>
+    /// <param name="hasGarden">Whether or not to fetch only listings with a garden</param>
+    /// <param name="page">Which page of the API to fetch</param>
+    /// <returns>The response from the server, if we get a successful response</returns>
+    /// <exception cref="InvalidOperationException">Throws if the data we get is not valid JSON data</exception>
+    /// <exception cref="HttpRequestException">Throws if we have exhausted all our tries and we still have not received a successful HTTP response</exception>
     private async Task<AanbodResponse> GetAanbodResponse(bool hasGarden, int page) {
         int attempts = 0;
 
