@@ -3,6 +3,7 @@
 using Microsoft.AspNetCore.Mvc;
 
 using FundaBackendAssignment.Services;
+using System.Net;
 
 [Route("makelaar")]
 public class MakelaarController(IFundaDataRetrievalService dataRetrievalService) : Controller {
@@ -11,9 +12,10 @@ public class MakelaarController(IFundaDataRetrievalService dataRetrievalService)
     public async Task<IActionResult> GetTop(bool tuin) {
         try {
             return Ok(await dataRetrievalService.GetTopMakelaarDataAsync(hasGarden: tuin));
+        } catch (HttpRequestException exception) {
+            return StatusCode((int)(exception.StatusCode ?? HttpStatusCode.InternalServerError), new { error = exception.Message });
         } catch (Exception exception) {
-            // TODO: Check if exception was caused by rate limiting and return 429 in that case
             return StatusCode(500, new { error = exception.Message });
-        } 
+        }
     }
 }
