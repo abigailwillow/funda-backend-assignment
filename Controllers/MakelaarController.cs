@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using FundaBackendAssignment.Services;
 using System.Net;
 
-[Route("makelaar")]
+[Route("makelaars")]
 public class MakelaarController(IFundaDataRetrievalService dataRetrievalService) : Controller {
     [HttpGet("top")]
     [Produces("application/json")]
